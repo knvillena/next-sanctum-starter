@@ -17,7 +17,7 @@ class PrefixedXsrfCookie extends PreventRequestForgery
     protected function newCookie($request, $config)
     {
         return new Cookie(
-            config('session.xsrf_cookie'),
+            config('session.xsrf_cookie') ?: 'XSRF-TOKEN',
             $request->session()->token(),
             $this->availableAt(60 * $config['lifetime']),
             $config['path'],

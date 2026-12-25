@@ -8,7 +8,8 @@ export default class AppDocument extends Document<AppDocumentProps> {
 	static async getInitialProps(context: DocumentContext): Promise<AppDocumentProps> {
 		const initialProps = await Document.getInitialProps(context);
 		const nonceHeader = context.req?.headers["x-nonce"];
-		const nonce = Array.isArray(nonceHeader) ? nonceHeader[0] : (nonceHeader ?? "");
+		const rawNonce = Array.isArray(nonceHeader) ? nonceHeader[0] : nonceHeader;
+		const nonce = typeof rawNonce === "string" && /^[A-Za-z0-9+/=]+$/.test(rawNonce) ? rawNonce : "";
 
 		return { ...initialProps, nonce };
 	}
@@ -18,13 +19,7 @@ export default class AppDocument extends Document<AppDocumentProps> {
 
 		return (
 			<Html lang="en">
-				<Head nonce={nonce}>
-					<script
-						nonce={nonce}
-						// biome-ignore lint/security/noDangerouslySetInnerHtml: lets the bundler tag injected style/script tags with the CSP nonce
-						dangerouslySetInnerHTML={{ __html: `var __webpack_nonce__ = ${JSON.stringify(nonce)};` }}
-					/>
-				</Head>
+				<Head nonce={nonce} />
 				<body>
 					<Main />
 					<NextScript nonce={nonce} />
